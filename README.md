@@ -2,6 +2,12 @@ This is a [Next.js](https://nextjs.org/) project bootstrapped with [`create-next
 
 ## Getting Started
 
+Copy `.env.example` to `.env.local` and set `RAPIDAPI_KEY` to your key for the
+[Cars by API-Ninjas](https://rapidapi.com/apininjas/api/cars-by-api-ninjas) API.
+On the free plan the API returns one car per query and hides mileage fields;
+set `RAPIDAPI_PREMIUM=true` only on a paid plan (it enables the `limit` parameter).
+
+
 First, run the development server:
 
 ```bash

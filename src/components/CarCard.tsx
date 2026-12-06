@@ -5,8 +5,8 @@ import Image from "next/image";
 
 import { CarProps } from "@/types";
 import CustomButton from "./CustomButton";
-import { calculateCarRent, generateCarImageUrl } from "@/utils";
-import { CarDetails } from ".";
+import { calculateCarRent, generateCarImageUrl, toNumber } from "@/utils";
+import CarDetails from "./CarDetails";
 
 interface CarCardProps {
   car: CarProps;
@@ -38,7 +38,7 @@ const CarCard = ({ car }: CarCardProps) => {
       </p>
 
       <div className="relative w-full h-40 my-3 object-contain">
-        <Image src={generateCarImageUrl(car)} alt="Car Model" fill priority className="object-contain" />
+        <Image src={generateCarImageUrl(car)} alt="Car Model" fill className="object-contain" />
       </div>
 
       <div className="relative flex w-full mt-2">
@@ -53,14 +53,14 @@ const CarCard = ({ car }: CarCardProps) => {
           <div className="flex flex-col justify-center items-center gap-2">
             <Image src="/tire.svg" width={20} height={20} alt="Tire" />
             <p className="text-[14px]">
-              {drive.toUpperCase()}
+              {drive?.toUpperCase()}
             </p>
           </div>
 
           <div className="flex flex-col justify-center items-center gap-2">
             <Image src="/gas.svg" width={20} height={20} alt="Gas" />
             <p className="text-[14px]">
-              {city_mpg} MPG
+              {toNumber(city_mpg) !== null ? `${city_mpg} MPG` : "N/A"}
             </p>
           </div>
         </div>

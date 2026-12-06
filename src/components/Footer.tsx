@@ -11,7 +11,7 @@ const Footer = () => {
           <Image src="/logo.svg" alt="Logo" width={118} height={18} className="object-contain" />
           <p className="text-base text-gray-700">
             Next Car Rental Service <br />
-            All rights reserved &copy;
+            All rights reserved
           </p>
         </div>
 
@@ -33,8 +33,8 @@ const Footer = () => {
         </div>
       </div>
       <div className="flex justify-between items-center flex-wrap mt-10 border-t border-gray-100 sm:px-16 px-6 py-10">
-        <p>@2024 Next Car Rental Service. All rights reserved.</p>
-        <div className="footer__copyright-link">
+        <p>&copy; {new Date().getFullYear()} Next Car Rental Service. All rights reserved.</p>
+        <div className="footer__copyrights-link">
           <Link href="/" className="text-gray-500">Privacy Policy</Link>
           <Link href="/" className="text-gray-500">Terms of use</Link>
         </div>

@@ -1,28 +1,33 @@
 "use client";
 
-import { Fragment, useState } from 'react';
+import { useState } from 'react';
 import Image from 'next/image';
-import { useRouter } from 'next/navigation';
-import { CustomFilterProps } from '@/types';
-import { Listbox, Transition } from '@headlessui/react';
+import { useRouter, useSearchParams } from 'next/navigation';
+import { CustomFilterProps, OptionProps } from '@/types';
+import { Listbox } from '@headlessui/react';
 import { updateSearchParams } from '@/utils';
 
 const CustomFilter = ({ title, options }: CustomFilterProps) => {
   const router = useRouter();
 
-  const [selected, setSelected] = useState(options[0]);
+  const searchParams = useSearchParams();
+  const current = searchParams.get(title) ?? '';
 
-  const handleUpdateParams = (e: {title: string, value: string}) => {
-    const newPathName = updateSearchParams(title, e.value.toLowerCase());
+  const [selected, setSelected] = useState<OptionProps>(
+    options.find((option) => option.value.toLowerCase() === current.toLowerCase()) ?? options[0]
+  );
 
-    router.push(newPathName);
+  const handleUpdateParams = (option: OptionProps) => {
+    const newPathName = updateSearchParams(title, option.value.toLowerCase());
+
+    router.push(newPathName, { scroll: false });
   };
 
   return (
     <div className='w-fit'>
       <Listbox
         value={selected}
-        onChange={(e) => {setSelected(e); handleUpdateParams(e);}}
+        onChange={(option: OptionProps) => { setSelected(option); handleUpdateParams(option); }}
       >
         <div className='relative w-fit z-10'>
           <Listbox.Button className="custom-filter__btn">
@@ -36,13 +41,10 @@ const CustomFilter = ({ title, options }: CustomFilterProps) => {
             />
           </Listbox.Button>
 
-          <Transition 
-            as={Fragment}
-            leave='transition ease-in duration-100'
-            leaveFrom='opacity-100'
-            leaveTo='opacity-0'
+          <Listbox.Options
+            transition
+            className="custom-filter__options transition ease-in duration-100 data-[closed]:opacity-0"
           >
-            <Listbox.Options className="custom-filter__options">
               {options.map((option) => (
                 <Listbox.Option
                   key={option.title}
@@ -56,8 +58,7 @@ const CustomFilter = ({ title, options }: CustomFilterProps) => {
                   )}
                 </Listbox.Option>
               ))}
-            </Listbox.Options>
-          </Transition>
+          </Listbox.Options>
         </div>
       </Listbox>
     </div>
