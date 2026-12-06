@@ -1,7 +1,6 @@
 import type { Metadata } from "next";
 import "./globals.css";
-import { Navbar } from "@/components";
-import { Footer } from "@/components";
+import { Navbar, Footer } from "@/components";
 
 export const metadata: Metadata = {
   title: "Next Car Rental Service",
@@ -18,8 +17,8 @@ export default function RootLayout({
       <body className="relative">
         <Navbar />
         {children}
-        <Footer/>
-        </body>
+        <Footer />
+      </body>
     </html>
   );
 }
