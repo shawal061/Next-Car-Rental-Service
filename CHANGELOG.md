@@ -8,6 +8,10 @@ Versions 0.1.0 to 0.4.0 were reconstructed from the git history; each maps to on
 
 ## [Unreleased]
 
+### Changed
+
+- Dependabot proposes only minor and patch updates, grouped; major upgrades are planned by hand.
+
 ## [1.0.0] - 2026-12-07
 
 A rebuild from a tutorial-based catalogue into a client-ready rental site. Nothing from the tutorial

@@ -1,3 +1,7 @@
+# Routine updates: minor and patch releases only, grouped into one PR per
+# ecosystem. Major upgrades need migration work, so they are done on purpose
+# rather than proposed automatically. Security updates are not affected by
+# these rules and still arrive as they are published.
 version: 2
 updates:
   - package-ecosystem: npm
@@ -8,7 +12,16 @@ updates:
     groups:
       minor-and-patch:
         update-types: [minor, patch]
+    ignore:
+      - dependency-name: "*"
+        update-types: ["version-update:semver-major"]
   - package-ecosystem: github-actions
     directory: /
     schedule:
       interval: monthly
+    groups:
+      actions:
+        update-types: [minor, patch]
+    ignore:
+      - dependency-name: "*"
+        update-types: ["version-update:semver-major"]
