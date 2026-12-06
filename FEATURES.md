@@ -1,83 +1,86 @@
 # Features
 
-Next Car Rental Service is a car catalogue built with Next.js 15, React 19, Tailwind CSS and Headless UI.
-Car data comes from the [Cars by API-Ninjas](https://rapidapi.com/apininjas/api/cars-by-api-ninjas) API on RapidAPI;
-car images come from the imagin.studio CDN. For the full history of changes, see [CHANGELOG.md](CHANGELOG.md).
+What the site does today. For the history of changes see [CHANGELOG.md](CHANGELOG.md); for what the
+client still needs to supply see [docs/HANDOVER.md](docs/HANDOVER.md).
 
-## Pages and layout
+## For customers
 
-| Feature | Where | Notes |
-| --- | --- | --- |
-| Navbar with logo and Sign In button | `src/components/Navbar.tsx` | Sign In is a placeholder with no action yet. |
-| Hero section | `src/components/Hero.tsx` | "Explore Cars" scrolls smoothly to the catalogue. |
-| Car catalogue | `src/app/page.tsx` | Server-rendered on each request from the URL query. |
-| Footer with link groups | `src/components/Footer.tsx` | Links point to `/` as placeholders. |
+### Find a car
 
-## Search and filters
+| Feature        | Where            | Notes                                                                      |
+| -------------- | ---------------- | -------------------------------------------------------------------------- |
+| Trip search    | Home page sign   | Pickup point and dates. The return date stays after the pickup date.       |
+| Car types      | Home page        | Six types, each with its number of cars and lowest daily price.            |
+| Most requested | Home page        | Featured cars, set with `featured: true` in the fleet data.                |
+| Catalogue      | `/cars`          | Every car, 9 to a page.                                                    |
+| Trip prices    | Catalogue, cards | With dates chosen, each car shows its total including the weekly discount. |
+| Search         | Catalogue        | Every word must match the make, model, type or fuel.                       |
+| Filters        | Catalogue        | Type, fuel, gearbox, minimum seats, maximum daily price. Apply on change.  |
+| Sorting        | Catalogue        | Recommended (featured first), price either way, most seats.                |
 
-All search state lives in the URL, so results can be bookmarked and shared.
+Filters, sorting, the page and the trip all live in the URL:
 
-| Feature | Query parameter | Notes |
-| --- | --- | --- |
-| Manufacturer search | `manufacturer` | Type-ahead over 41 makes; free text is offered when nothing matches. |
-| Model search | `model` | Free text. |
-| Fuel filter | `fuel` | Gas or Electricity; "Fuel" clears it. |
-| Year filter | `year` | 2015 to 2024; "Year" clears it. Defaults to 2024. |
-| Pagination | `limit` | "Show More" adds 10 cars. Paid API plan only. |
+| Parameter                | Example                                          |
+| ------------------------ | ------------------------------------------------ |
+| `q`                      | `q=toyota hybrid`                                |
+| `category` (repeatable)  | `category=suv&category=van`                      |
+| `fuel` (repeatable)      | `fuel=electric`                                  |
+| `transmission`           | `transmission=automatic`                         |
+| `seats`                  | `seats=7` (at least)                             |
+| `maxPrice`               | `maxPrice=80` (a day)                            |
+| `sort`                   | `price-asc`, `price-desc`, `seats-desc`          |
+| `page`                   | `page=2`                                         |
+| `location`, `from`, `to` | `location=airport&from=2027-01-10&to=2027-01-14` |
 
-A new search or filter change starts again from the first page. Filters show the value already in the URL after a reload.
+Unknown or invalid values are ignored rather than shown as errors.
 
-## Cars
+### Book a car
 
-| Feature | Where | Notes |
-| --- | --- | --- |
-| Car card | `src/components/CarCard.tsx` | Make, model, daily price, transmission, drive and mileage. |
-| Daily price | `calculateCarRent` in `src/utils/index.ts` | $50 base, plus mileage and age factors. |
-| Details modal | `src/components/CarDetails.tsx` | Main image, three extra angles and every spec. |
-| Car images | `generateCarImageUrl` in `src/utils/index.ts` | imagin.studio CDN, by make, model and year. |
+| Feature      | Notes                                                                               |
+| ------------ | ----------------------------------------------------------------------------------- |
+| Car page     | Drawing, specifications, included features, similar cars.                           |
+| Booking form | Pickup and return points, dates, extras, driver details, notes.                     |
+| Live quote   | Days × daily rate, weekly discount, each extra, total.                              |
+| Validation   | Instant in the browser, repeated on the server, with messages that say what to fix. |
+| Confirmation | A reference like `NCR-7K2QXM` and what happens next.                                |
 
-## API plans
+Rules, all in `src/config/site.ts` and `src/lib/pricing.ts`:
 
-| | Free plan | Paid plan |
-| --- | --- | --- |
-| Cars per search | 1 | Up to `limit` |
-| Mileage (city, highway, combined) | Shown as "N/A" | Shown |
-| Price | Base and age only | Includes mileage |
-| "Show More" | Hidden | Works |
+| Rule            | Current value                                                     |
+| --------------- | ----------------------------------------------------------------- |
+| Rental length   | 1 to 30 days, booked online                                       |
+| Earliest pickup | Today, in the rental desk's time zone                             |
+| Weekly discount | 10% off the car for 7 days or more                                |
+| Extras          | Full protection $18, additional driver $8, child seat $6, per day |
+| Driver age      | At least 21, confirmed on the form                                |
+| Deposit         | $300 held on the card at pickup                                   |
+| Payment         | At the desk; nothing is charged online                            |
 
-Set `RAPIDAPI_PREMIUM=true` in `.env.local` only on a paid plan; the free plan rejects the `limit` parameter.
+## For the business
 
-## Setup
+| Feature            | Notes                                                                                |
+| ------------------ | ------------------------------------------------------------------------------------ |
+| Request delivery   | Each request is POSTed as JSON to `BOOKING_WEBHOOK_URL`.                             |
+| Trustworthy prices | The server recalculates every quote; a tampered form can't change it.                |
+| No lost requests   | Without a webhook, production refuses requests and asks customers to call.           |
+| Spam protection    | A hidden field catches basic bots.                                                   |
+| One place to edit  | Business details and rules in `src/config/site.ts`, cars in `src/lib/fleet/data.ts`. |
 
-1. `npm install`
-2. Copy `.env.example` to `.env.local` and set `RAPIDAPI_KEY`.
-3. `npm run dev` and open http://localhost:3000
+## Quality
 
-| Script | Does |
-| --- | --- |
-| `npm run dev` | Development server |
-| `npm run build` | Production build, including the type check |
-| `npm start` | Serve the production build |
-| `npm run lint` | ESLint 9 with `next/core-web-vitals` |
-
-## Project structure
-
-```
-.
-├── public/           icons and images
-├── src/
-│   ├── app/          layout, home page, global styles
-│   ├── components/   UI components (re-exported from index.ts)
-│   ├── constants/    manufacturers, years, fuels, footer links
-│   ├── types/        shared prop and data types
-│   └── utils/        API client, price, image URL and URL-query helpers
-├── .env.example      environment variables
-├── CHANGELOG.md
-└── FEATURES.md
-```
+| Area           | What's in place                                                                                                                                           |
+| -------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Accessibility  | Labelled fields, linked error messages, focus moved to errors, skip link, keyboard-friendly menu, reduced motion respected, automated WCAG 2.1 AA checks. |
+| Search engines | Per-page titles and descriptions, canonical links, sitemap, robots.txt, social card image, real 404 status.                                               |
+| Security       | Security headers, server-only environment validation, no third-party keys.                                                                                |
+| Performance    | Server-rendered pages, static home page, self-hosted font, drawings instead of large images.                                                              |
+| Tests          | 63 unit and component tests, 21 end-to-end tests on desktop and mobile.                                                                                   |
+| Tooling        | CI on every pull request, Dependabot, Prettier, ESLint, a pre-commit hook.                                                                                |
 
 ## Known limitations
 
-- The free API plan returns one car per search, so the catalogue shows a single result.
-- Sign In, footer links, and the Privacy and Terms links are placeholders.
-- No automated tests.
+- **No availability.** Every car is shown as bookable; the rental desk confirms by email.
+- **Drawings, not photos**, until the client supplies photos of their fleet.
+- **No online payment.**
+- **No rate limiting** on booking requests beyond the spam trap.
+- **Placeholder business details** until the client provides them (see the handover list).
